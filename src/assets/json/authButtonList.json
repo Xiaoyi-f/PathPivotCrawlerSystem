@@ -1,0 +1,11 @@
+{
+  "code": 200,
+  "data": {
+    "sourceList": ["add", "edit", "delete", "probe"],
+    "taskList": ["add", "edit", "delete", "run", "stop"],
+    "scheduleList": ["add", "edit", "delete", "enable", "trigger"],
+    "pipelineClean": ["run", "edit"],
+    "accountManage": ["add", "edit", "delete"]
+  },
+  "msg": "成功"
+}

@@ -1,0 +1,184 @@
+.dataScreen-container {
+  width: 100%;
+  height: 100%;
+  background: url("./images/bg.png") no-repeat;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+
+  .dataScreen-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: left top;
+    transition: all 0.3s;
+
+    .dataScreen-header {
+      display: flex;
+      width: 100%;
+      height: 38px;
+
+      .header-lf,
+      .header-ri {
+        position: relative;
+        width: 567px;
+        height: 100%;
+        background: url("./images/dataScreen-header-left-bg.png") no-repeat;
+        background-size: 100% 100%;
+      }
+
+      .header-ct {
+        position: relative;
+        flex: 1;
+        height: 100%;
+
+        .header-ct-title {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 82px;
+          font-family: YouSheBiaoTiHei;
+          font-size: 32px;
+          line-height: 78px;
+          color: #05e8fe;
+          text-align: center;
+          letter-spacing: 4px;
+          background: url("./images/dataScreen-header-center-bg.png") no-repeat;
+          background-size: 100% 100%;
+        }
+      }
+
+      .header-time {
+        position: absolute;
+        top: 0;
+        right: 14px;
+        width: 310px;
+        font-family: YouSheBiaoTiHei;
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 38px;
+        color: #05e8fe;
+        white-space: nowrap;
+      }
+    }
+
+    .dataScreen-main {
+      box-sizing: border-box;
+      display: flex;
+      flex: 1;
+      width: 100%;
+      padding: 24px 42px 20px;
+
+      .panel-box {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 46px 14px 12px;
+        background: rgba(4, 20, 40, 0.72);
+        border: 1px solid rgba(5, 232, 254, 0.28);
+        border-radius: 10px;
+        box-shadow:
+          inset 0 0 24px rgba(5, 232, 254, 0.05),
+          0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+
+      .dataScreen-lf,
+      .dataScreen-rg {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 394px;
+        height: 100%;
+
+        .dataScreen-top {
+          height: 37%;
+        }
+
+        .dataScreen-center {
+          height: 30%;
+        }
+
+        .dataScreen-bottom {
+          height: 27%;
+          margin-bottom: 0;
+        }
+      }
+
+      .dataScreen-lf {
+        margin-right: 40px;
+      }
+
+      .dataScreen-ct {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        margin-right: 40px;
+
+        .dataScreen-map {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          width: 100%;
+          margin-top: 0;
+          padding: 16px 18px 12px;
+        }
+
+        .dataScreen-cb {
+          height: 252px;
+          padding: 46px 14px 12px;
+        }
+      }
+
+      .dataScreen-main-title {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        pointer-events: none;
+        transform: translateX(-50%);
+
+        span {
+          margin-bottom: 6px;
+          font-family:
+            "Segoe UI",
+            "PingFang SC",
+            "Microsoft YaHei",
+            sans-serif;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.2;
+          color: #d7f4ff;
+          letter-spacing: 1px;
+          text-align: center;
+          white-space: nowrap;
+        }
+
+        i {
+          display: block;
+          width: 56px;
+          height: 2px;
+          background: linear-gradient(90deg, transparent, #05e8fe, transparent);
+          border-radius: 2px;
+        }
+      }
+
+      .dataScreen-main-chart {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+}
