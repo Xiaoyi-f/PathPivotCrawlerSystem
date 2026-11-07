@@ -13,6 +13,12 @@
           @change="(val: string | number | boolean) => onToggle(scope.row, Boolean(val))"
         />
       </template>
+      <template #cronExpr="scope">
+        <div class="cron-cell">
+          <code>{{ scope.row.cronExpr }}</code>
+          <span>{{ describeCron(scope.row.cronExpr) }}</span>
+        </div>
+      </template>
       <template #lastStatus="scope">
         <el-tag :type="statusTag[scope.row.lastStatus]">{{ statusLabel[scope.row.lastStatus] }}</el-tag>
       </template>
@@ -34,14 +40,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="Cron" prop="cronExpr">
-          <el-input v-model="form.cronExpr" placeholder="*/30 * * * *" />
-        </el-form-item>
-        <el-form-item label="常用模板">
-          <div class="cron-templates">
-            <el-tag v-for="t in cronTemplates" :key="t.expr" class="cron-tag" @click="form.cronExpr = t.expr">
-              {{ t.label }}
-            </el-tag>
-          </div>
+          <CronField v-model="form.cronExpr" />
         </el-form-item>
         <el-form-item label="时区">
           <el-input v-model="form.timezone" />
@@ -72,23 +71,17 @@ import {
   toggleScheduleApi,
   triggerScheduleApi
 } from "@/api/modules/crawler";
+import CronField from "@/components/CronField/index.vue";
 import ProTable from "@/components/ProTable/index.vue";
 import { ColumnProps, ProTableInstance } from "@/components/ProTable/interface";
 import { useHandleData } from "@/hooks/useHandleData";
+import { describeCron } from "@/utils/cron";
 
 const proTable = ref<ProTableInstance>();
 const visible = ref(false);
 const drawerTitle = ref("新增");
 const formRef = ref<FormInstance>();
 const taskOptions = ref<{ label: string; value: string }[]>([]);
-
-const cronTemplates = [
-  { label: "每 5 分钟", expr: "*/5 * * * *" },
-  { label: "每 30 分钟", expr: "*/30 * * * *" },
-  { label: "每小时", expr: "0 * * * *" },
-  { label: "每 2 小时", expr: "0 */2 * * *" },
-  { label: "每天 2 点", expr: "0 2 * * *" }
-];
 
 const statusLabel: Record<string, string> = {
   success: "成功",
@@ -106,7 +99,7 @@ const statusTag: Record<string, any> = {
 const form = reactive<Partial<CrawlerSchedule.Item>>({
   name: "",
   taskId: "",
-  cronExpr: "*/30 * * * *",
+  cronExpr: "0 0 * * * *",
   timezone: "Asia/Shanghai",
   enabled: true
 });
@@ -121,7 +114,7 @@ const columns = reactive<ColumnProps<CrawlerSchedule.Item>[]>([
   { type: "index", label: "#", width: 55 },
   { prop: "name", label: "调度名称", search: { el: "input" }, minWidth: 140 },
   { prop: "taskName", label: "关联任务", minWidth: 140 },
-  { prop: "cronExpr", label: "Cron", width: 130 },
+  { prop: "cronExpr", label: "Cron", minWidth: 200 },
   { prop: "timezone", label: "时区", width: 130 },
   { prop: "enabled", label: "启用", width: 100 },
   { prop: "lastStatus", label: "上次状态", width: 100 },
@@ -141,7 +134,7 @@ const openDrawer = (title: string, row?: CrawlerSchedule.Item) => {
     id: undefined,
     name: "",
     taskId: "",
-    cronExpr: "*/30 * * * *",
+    cronExpr: "0 0 * * * *",
     timezone: "Asia/Shanghai",
     enabled: true,
     ...row
@@ -176,13 +169,22 @@ const trigger = async (row: CrawlerSchedule.Item) => {
 </script>
 
 <style scoped lang="scss">
-.cron-templates {
+.cron-cell {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
 
-.cron-tag {
-  cursor: pointer;
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
 }
 </style>

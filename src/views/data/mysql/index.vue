@@ -140,8 +140,10 @@ onMounted(loadTables);
 }
 
 .title {
-  margin-bottom: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
   font-weight: 650;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .toolbar {

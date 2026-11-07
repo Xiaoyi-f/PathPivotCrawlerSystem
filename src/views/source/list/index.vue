@@ -13,6 +13,13 @@
       <template #url="scope">
         <span class="url-cell" :title="scope.row.url">{{ scope.row.url }}</span>
       </template>
+      <template #cronHint="scope">
+        <div v-if="scope.row.cronHint" class="cron-cell">
+          <code>{{ scope.row.cronHint }}</code>
+          <span>{{ describeCron(scope.row.cronHint) }}</span>
+        </div>
+        <span v-else class="cron-empty">—</span>
+      </template>
       <template #operation="scope">
         <el-button type="primary" link @click="probe(scope.row)">探测</el-button>
         <el-button type="primary" link @click="openDrawer('编辑', scope.row)">编辑</el-button>
@@ -35,8 +42,8 @@
         <el-form-item label="地址" prop="url">
           <el-input v-model="form.url" placeholder="URL / S3 路径" />
         </el-form-item>
-        <el-form-item label="Cron 提示">
-          <el-input v-model="form.cronHint" placeholder="建议调度表达式" />
+        <el-form-item label="建议 Cron">
+          <CronField v-model="form.cronHint" placeholder="建议调度，如 0 0 8 * * *" />
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="form.status" style="width: 100%">
@@ -64,9 +71,11 @@ import { reactive, ref } from "vue";
 
 import { CrawlerSource } from "@/api/interface/crawler";
 import { deleteSourceApi, getSourceListApi, probeSourceApi, saveSourceApi } from "@/api/modules/crawler";
+import CronField from "@/components/CronField/index.vue";
 import ProTable from "@/components/ProTable/index.vue";
 import { ColumnProps, ProTableInstance } from "@/components/ProTable/interface";
 import { useHandleData } from "@/hooks/useHandleData";
+import { describeCron } from "@/utils/cron";
 
 const proTable = ref<ProTableInstance>();
 const visible = ref(false);
@@ -115,7 +124,8 @@ const columns = reactive<ColumnProps<CrawlerSource.Item>[]>([
     ],
     search: { el: "select" }
   },
-  { prop: "url", label: "地址", minWidth: 260 },
+  { prop: "url", label: "地址", minWidth: 220 },
+  { prop: "cronHint", label: "建议 Cron", minWidth: 170 },
   {
     prop: "status",
     label: "状态",
@@ -179,6 +189,29 @@ const probe = async (row: CrawlerSource.Item) => {
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  .cron-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.35;
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--el-text-color-primary);
+    }
+
+    span {
+      font-size: 12px;
+      color: var(--el-text-color-secondary);
+    }
+  }
+
+  .cron-empty {
+    color: var(--el-text-color-placeholder);
   }
 }
 </style>

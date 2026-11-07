@@ -163,10 +163,13 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 
   h3 {
     margin: 0;
+    font-weight: 650;
   }
 }
 

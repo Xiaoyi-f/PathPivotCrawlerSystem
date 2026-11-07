@@ -17,7 +17,14 @@
           <div class="item"><span>状态</span><el-tag>{{ detail.status }}</el-tag></div>
           <div class="item"><span>并发</span><b>{{ detail.concurrency }}</b></div>
           <div class="item"><span>优先级</span><b>{{ detail.priority }}</b></div>
-          <div class="item"><span>Cron</span><b>{{ detail.cron || "-" }}</b></div>
+          <div class="item">
+            <span>Cron</span>
+            <div v-if="detail.cron" class="cron-val">
+              <b>{{ detail.cron }}</b>
+              <em>{{ describeCron(detail.cron) }}</em>
+            </div>
+            <b v-else>-</b>
+          </div>
           <div class="item"><span>Mongo 产出</span><b>{{ detail.mongoCount.toLocaleString() }}</b></div>
           <div class="item"><span>成功率</span><b>{{ detail.successRate }}%</b></div>
           <div class="item"><span>最近执行</span><b>{{ detail.lastRunAt || "-" }}</b></div>
@@ -56,6 +63,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import { CrawlerTask } from "@/api/interface/crawler";
 import { getTaskDetailApi, runTaskApi } from "@/api/modules/crawler";
+import { describeCron } from "@/utils/cron";
 
 const route = useRoute();
 const router = useRouter();
@@ -109,6 +117,25 @@ onMounted(load);
 
     span {
       color: var(--el-text-color-secondary);
+    }
+
+    .cron-val {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-end;
+      text-align: right;
+
+      b {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+
+      em {
+        font-size: 12px;
+        font-style: normal;
+        color: var(--el-text-color-secondary);
+      }
     }
   }
 

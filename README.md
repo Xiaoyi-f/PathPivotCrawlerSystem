@@ -27,7 +27,6 @@ PathPivot 爬虫管理控制台（JobsTrack）。面向招聘/岗位数据采集
 | 清洗流水线 | Mongo → 清洗 → MySQL 作业管理与进度跟踪 |
 | 节点监控 | Worker 节点在线状态与负载 |
 | 运行日志 | 任务与流水线运行日志检索 |
-| 系统管理 | 管理员账号管理（单管理员登录） |
 
 ## 技术栈
 
@@ -99,7 +98,6 @@ PathPivotCrawlerSystem
 │     ├─ pipeline          # 清洗流水线
 │     ├─ node              # Worker 节点
 │     ├─ log               # 运行日志
-│     ├─ system            # 系统管理
 │     └─ login             # 登录
 ├─ .env*                   # 多环境变量
 ├─ package.json
