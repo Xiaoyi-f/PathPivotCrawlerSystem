@@ -86,6 +86,9 @@ class RequestHttp {
       async (error: AxiosError) => {
         const { response } = error;
         tryHideFullScreenLoading();
+        // 健康检查请求静默：后端宕机/网络抖动时不弹全局错误，避免首页心跳轮询反复打扰
+        const cfg = error.config as CustomAxiosRequestConfig | undefined;
+        if (cfg?.url?.includes("/health")) return Promise.reject(error);
         // 请求超时 && 网络错误单独判断，没有 response
         if (error.message.indexOf("timeout") !== -1) ElMessage.error("请求超时！请您稍后重试");
         if (error.message.indexOf("Network Error") !== -1) ElMessage.error("网络错误！请您稍后重试");

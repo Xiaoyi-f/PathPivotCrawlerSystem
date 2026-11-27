@@ -7,7 +7,6 @@ import {
   CrawlerMongo,
   CrawlerMysql,
   CrawlerNode,
-  CrawlerSchedule,
   CrawlerSchema,
   CrawlerSource,
   CrawlerTask
@@ -140,48 +139,6 @@ const tasks: CrawlerTask.Item[] = [
     mongoCount: 210045,
     successRate: 88.4,
     createdAt: ago(60 * 24 * 6)
-  }
-];
-
-const schedules: CrawlerSchedule.Item[] = [
-  {
-    id: "sch_jobs",
-    name: "职位双小时调度",
-    taskId: "task_jobs_list",
-    taskName: "职位列表采集",
-    cronExpr: "0 0 8 * * *",
-    enabled: true,
-    timezone: "Asia/Shanghai",
-    lastStatus: "success",
-    lastRunAt: ago(8),
-    nextRunAt: later(112),
-    createdAt: ago(60 * 24 * 27)
-  },
-  {
-    id: "sch_news",
-    name: "资讯半小时调度",
-    taskId: "task_news_feed",
-    taskName: "资讯 Feed 拉取",
-    cronExpr: "0 0 * * * *",
-    enabled: true,
-    timezone: "Asia/Shanghai",
-    lastStatus: "success",
-    lastRunAt: ago(22),
-    nextRunAt: later(8),
-    createdAt: ago(60 * 24 * 17)
-  },
-  {
-    id: "sch_market",
-    name: "行情五分钟调度",
-    taskId: "task_market_tick",
-    taskName: "行情 Tick 抓取",
-    cronExpr: "0 30 * * * *",
-    enabled: false,
-    timezone: "Asia/Shanghai",
-    lastStatus: "failed",
-    lastRunAt: ago(3),
-    nextRunAt: later(2),
-    createdAt: ago(60 * 24 * 5)
   }
 ];
 
@@ -916,83 +873,6 @@ export const crawlerStore = {
       pushLog({ level: "warn", module: "task", message: `暂停任务「${task.name}」`, refId: id });
     }
     return delay(task);
-  },
-
-  async getSchedules(params: CrawlerSchedule.ReqParams) {
-    let list = [...schedules];
-    if (params.name) list = list.filter(i => i.name.includes(params.name!));
-    if (params.enabled !== "" && params.enabled !== undefined && params.enabled !== null) {
-      list = list.filter(i => i.enabled === Boolean(params.enabled));
-    }
-    return delay(paginate(list, params));
-  },
-
-  async saveSchedule(
-    payload: Partial<CrawlerSchedule.Item> & { name: string; taskId: string; cronExpr: string }
-  ) {
-    const task = tasks.find(t => t.id === payload.taskId);
-    if (payload.id) {
-      const idx = schedules.findIndex(s => s.id === payload.id);
-      if (idx >= 0) {
-        schedules[idx] = {
-          ...schedules[idx],
-          ...payload,
-          taskName: task?.name || schedules[idx].taskName
-        } as CrawlerSchedule.Item;
-        return delay(schedules[idx]);
-      }
-    }
-    const item: CrawlerSchedule.Item = {
-      id: `sch_${Date.now()}`,
-      name: payload.name,
-      taskId: payload.taskId,
-      taskName: task?.name || "",
-      cronExpr: payload.cronExpr,
-      enabled: payload.enabled ?? true,
-      timezone: payload.timezone || "Asia/Shanghai",
-      lastStatus: "pending",
-      nextRunAt: later(30),
-      createdAt: now()
-    };
-    schedules.unshift(item);
-    pushLog({ level: "info", module: "schedule", message: `创建调度「${item.name}」`, refId: item.id });
-    return delay(item);
-  },
-
-  async deleteSchedule(id: string) {
-    const idx = schedules.findIndex(s => s.id === id);
-    if (idx >= 0) schedules.splice(idx, 1);
-    return delay(true);
-  },
-
-  async toggleSchedule(id: string, enabled: boolean) {
-    const item = schedules.find(s => s.id === id);
-    if (item) {
-      item.enabled = enabled;
-      pushLog({
-        level: "info",
-        module: "schedule",
-        message: `${enabled ? "启用" : "停用"}调度「${item.name}」`,
-        refId: id
-      });
-    }
-    return delay(item);
-  },
-
-  async triggerSchedule(id: string) {
-    const item = schedules.find(s => s.id === id);
-    if (!item) return Promise.reject({ code: 404, msg: "调度不存在", data: null });
-    item.lastRunAt = now();
-    item.lastStatus = "success";
-    item.nextRunAt = later(30);
-    const task = tasks.find(t => t.id === item.taskId);
-    if (task) {
-      task.status = "running";
-      task.lastRunAt = now();
-      task.mongoCount += 80;
-    }
-    pushLog({ level: "info", module: "schedule", message: `立即执行调度「${item.name}」`, refId: id });
-    return delay(item);
   },
 
   async getMongoDocs(params: CrawlerMongo.ReqParams) {

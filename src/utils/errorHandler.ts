@@ -6,12 +6,7 @@ const errorHandler = (error: any) => {
   if (error?.status || error?.status == 0) return false;
   // 过滤常见无害运行时噪音（ECharts dispose / resize / 点击冒泡）
   const msg = String(error?.message || error || "");
-  if (
-    msg.includes("dispose") ||
-    msg.includes("Can't get DOM width") ||
-    msg.includes("undefined") ||
-    msg.includes("null")
-  ) {
+  if (msg.includes("dispose") || msg.includes("Can't get DOM width") || msg.includes("undefined") || msg.includes("null")) {
     if (import.meta.env.DEV) console.warn("[silent]", error);
     return false;
   }

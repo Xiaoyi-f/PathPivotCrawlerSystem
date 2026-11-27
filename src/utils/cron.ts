@@ -29,24 +29,10 @@ export function describeCron(expr?: string | null): string {
   if (second === "0" && minute === "30" && hour === "*" && day === "*" && month === "*" && week === "*") {
     return "每小时 :30";
   }
-  if (
-    second === "0" &&
-    /^\d+$/.test(minute) &&
-    /^\d+$/.test(hour) &&
-    day === "*" &&
-    month === "*" &&
-    week === "*"
-  ) {
+  if (second === "0" && /^\d+$/.test(minute) && /^\d+$/.test(hour) && day === "*" && month === "*" && week === "*") {
     return `每天 ${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
   }
-  if (
-    second === "0" &&
-    /^\d+$/.test(minute) &&
-    /^\d+$/.test(hour) &&
-    day === "*" &&
-    month === "*" &&
-    week === "1-5"
-  ) {
+  if (second === "0" && /^\d+$/.test(minute) && /^\d+$/.test(hour) && day === "*" && month === "*" && week === "1-5") {
     return `工作日 ${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
   }
 

@@ -1,0 +1,13 @@
+# PathPivot 后端生产依赖（Docker 镜像构建用）
+# 不用根目录 requirements.txt（那是本地 pip freeze 全量快照，含 pip-conf-mirror 等环境特有包，会导致镜像构建失败）
+# playwright 必须锁 1.65.2，与基础镜像 mcr.microsoft.com/playwright/python:v1.65.2-noble 的浏览器版本匹配
+fastapi
+uvicorn[standard]
+requests
+retrying
+beautifulsoup4
+pandas
+playwright==1.65.2
+pymongo
+pymysql
+python-dotenv

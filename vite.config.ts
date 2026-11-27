@@ -46,6 +46,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       // Load proxy configuration from .env.development
       proxy: createProxy(viteEnv.VITE_PROXY)
     },
+    optimizeDeps: {
+      // 预声明 http 封装依赖，避免运行时重复优化（触发缓存重建）
+      include: ["axios", "qs", "vue", "vue-router", "pinia", "element-plus"]
+    },
     plugins: createVitePlugins(viteEnv),
     // esbuild: {
     //   pure: viteEnv.VITE_DROP_CONSOLE ? ["console.log", "debugger"] : []

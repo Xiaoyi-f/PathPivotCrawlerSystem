@@ -1,217 +1,287 @@
 <template>
-  <div class="table-box source-page">
-    <ProTable ref="proTable" :columns="columns" :request-api="getSourceListApi">
-      <template #tableHeader>
-        <el-button type="primary" :icon="CirclePlus" @click="openDrawer('新增')">新增数据源</el-button>
-      </template>
-      <template #type="scope">
-        <el-tag :type="typeTag[scope.row.type]" effect="dark" round>{{ typeLabel[scope.row.type] }}</el-tag>
-      </template>
-      <template #status="scope">
-        <el-tag :type="statusTag[scope.row.status]" effect="plain">{{ statusLabel[scope.row.status] }}</el-tag>
-      </template>
-      <template #url="scope">
-        <span class="url-cell" :title="scope.row.url">{{ scope.row.url }}</span>
-      </template>
-      <template #cronHint="scope">
-        <div v-if="scope.row.cronHint" class="cron-cell">
-          <code>{{ scope.row.cronHint }}</code>
-          <span>{{ describeCron(scope.row.cronHint) }}</span>
+  <div class="source-page">
+    <el-card shadow="never">
+      <template #header>
+        <div class="card-header">
+          <span>内置招聘平台数据源（{{ sources.length }} 个）</span>
+          <el-button link type="primary" @click="load">刷新</el-button>
         </div>
-        <span v-else class="cron-empty">—</span>
       </template>
-      <template #operation="scope">
-        <el-button type="primary" link @click="probe(scope.row)">探测</el-button>
-        <el-button type="primary" link @click="openDrawer('编辑', scope.row)">编辑</el-button>
-        <el-button type="danger" link @click="remove(scope.row)">删除</el-button>
-      </template>
-    </ProTable>
 
-    <el-drawer v-model="visible" :title="`${drawerTitle}数据源`" size="460px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="数据源名称" />
-        </el-form-item>
-        <el-form-item label="类型" prop="type">
-          <el-select v-model="form.type" placeholder="选择类型" style="width: 100%">
-            <el-option label="Web 站点" value="web" />
-            <el-option label="API 源" value="api" />
-            <el-option label="文件源" value="file" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="地址" prop="url">
-          <el-input v-model="form.url" placeholder="URL / S3 路径" />
-        </el-form-item>
-        <el-form-item label="建议 Cron">
-          <CronField v-model="form.cronHint" placeholder="建议调度，如 0 0 8 * * *" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="form.status" style="width: 100%">
-            <el-option label="启用" value="active" />
-            <el-option label="停用" value="inactive" />
-            <el-option label="异常" value="error" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="form.description" type="textarea" :rows="3" />
-        </el-form-item>
-      </el-form>
+      <el-alert type="warning" :closable="false" show-icon class="risk-tip">
+        <template #title> 为保护账号安全，请低频使用、控制单次抓取规模，避免短时间高频批量抓取 </template>
+      </el-alert>
+
+      <el-table v-loading="loading" :data="sources" border stripe empty-text="暂无数据源，请确认后端已启动">
+        <el-table-column prop="name" label="平台" min-width="120" fixed="left" />
+        <el-table-column label="抓取方式" width="120">
+          <template #default="{ row }">
+            <el-tag :type="row.cdp_only ? 'danger' : row.type === 'playwright' ? 'warning' : 'success'" effect="plain">
+              {{ row.cdp_only ? "CDP浏览器" : row.type === "playwright" ? "浏览器" : "接口" }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="site_type" label="站点类型" width="140" />
+        <el-table-column prop="description" label="说明" min-width="220" show-overflow-tooltip />
+        <el-table-column label="登录要求" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.cdp_only" type="danger" size="small">一键启动</el-tag>
+            <el-tag v-else-if="row.login_required" type="danger" size="small">需登录</el-tag>
+            <el-tag v-else type="info" size="small">免登录</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="登录态" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.cdp_only" type="info" size="small">浏览器登录</el-tag>
+            <el-tag v-else-if="row.has_login_state" type="success" size="small">已登录</el-tag>
+            <el-tag v-else type="info" size="small">未登录</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="base_url" label="站点地址" min-width="220" show-overflow-tooltip />
+      </el-table>
+
+      <!-- 登录 / Cookie 操作统一放到表格下方，按平台一行排列 -->
+      <div v-if="actionableSources.length" class="login-actions">
+        <span class="login-actions__label">登录 / Cookie：</span>
+        <el-button
+          v-for="row in actionableSources"
+          :key="row.key"
+          :type="row.cookie_import_supported ? 'primary' : 'warning'"
+          size="small"
+          :loading="loggingKey === row.key"
+          @click="doAction(row)"
+        >
+          {{ row.name }} · {{ actionLabel(row) }}
+        </el-button>
+      </div>
+    </el-card>
+
+    <!-- 数据源登录对话框：后端弹窗后，用户登录完回来确认 -->
+    <el-dialog
+      v-model="loginDialog.visible"
+      :title="`登录 ${loginDialog.name}`"
+      width="520px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+    >
+      <el-alert type="info" :closable="false" show-icon>
+        <template #title> 后端已在本机弹出浏览器窗口，请在窗口中完成「{{ loginDialog.name }}」的登录 </template>
+        <template #default> 登录成功后回到这里点击「我已完成登录」，系统会自动抓取并保存登录态，然后关闭窗口 </template>
+      </el-alert>
       <template #footer>
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" @click="submit">保存</el-button>
+        <el-button @click="cancelLogin">取消登录</el-button>
+        <el-button type="primary" :loading="confirming" @click="confirmLogin">我已完成登录</el-button>
       </template>
-    </el-drawer>
+    </el-dialog>
+
+    <!-- 导入 Cookie 对话框：用于反爬无法弹窗登录的平台 -->
+    <el-dialog
+      v-model="cookieDialog.visible"
+      :title="`导入 Cookie - ${cookieDialog.name}`"
+      width="640px"
+      :close-on-click-modal="false"
+    >
+      <el-alert type="warning" :closable="false" show-icon>
+        <template #title>如何获取 Cookie</template>
+        <template #default>
+          1. 在浏览器正常登录「{{ cookieDialog.name }}」； 2. 用 Cookie-Editor / EditThisCookie 等扩展导出该站点的 Cookie； 3.
+          把导出的 JSON 数组完整粘贴到下方文本框，点击导入
+        </template>
+      </el-alert>
+      <el-input
+        v-model="cookieDialog.text"
+        type="textarea"
+        :rows="10"
+        class="cookie-textarea"
+        placeholder='[{"name":"__zp_stoken__","value":"...","domain":".zhipin.com","path":"/","expirationDate":...,"secure":true,"httpOnly":true}]'
+      />
+      <template #footer>
+        <el-button @click="cookieDialog.visible = false">取消</el-button>
+        <el-button type="primary" :loading="importing" @click="submitCookieImport">导入</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
-<script setup lang="tsx" name="sourceList">
-import { CirclePlus } from "@element-plus/icons-vue";
-import { ElMessage, FormInstance, FormRules } from "element-plus";
-import { reactive, ref } from "vue";
+<script setup lang="ts" name="sourceList">
+import { ElMessage } from "element-plus";
+import { computed, onMounted, reactive, ref } from "vue";
 
-import { CrawlerSource } from "@/api/interface/crawler";
-import { deleteSourceApi, getSourceListApi, probeSourceApi, saveSourceApi } from "@/api/modules/crawler";
-import CronField from "@/components/CronField/index.vue";
-import ProTable from "@/components/ProTable/index.vue";
-import { ColumnProps, ProTableInstance } from "@/components/ProTable/interface";
-import { useHandleData } from "@/hooks/useHandleData";
-import { describeCron } from "@/utils/cron";
+import { Backend } from "@/api/interface/crawler";
+import { cancelLoginApi, confirmLoginApi, getBackendSourcesApi, importCookieApi, loginSourceApi } from "@/api/modules/crawler";
 
-const proTable = ref<ProTableInstance>();
-const visible = ref(false);
-const drawerTitle = ref("新增");
-const formRef = ref<FormInstance>();
+const sources = ref<Backend.Source[]>([]);
+const loading = ref(false);
+const loggingKey = ref("");
+const confirming = ref(false);
 
-const typeLabel: Record<string, string> = { web: "Web", api: "API", file: "文件" };
-const typeTag: Record<string, "primary" | "success" | "warning"> = {
-  web: "primary",
-  api: "success",
-  file: "warning"
-};
-const statusLabel: Record<string, string> = { active: "启用", inactive: "停用", error: "异常" };
-const statusTag: Record<string, "success" | "info" | "danger"> = {
-  active: "success",
-  inactive: "info",
-  error: "danger"
-};
-
-const form = reactive<Partial<CrawlerSource.Item>>({
+const loginDialog = reactive({
+  visible: false,
   name: "",
-  type: "web",
-  url: "",
-  status: "active",
-  cronHint: "",
-  description: ""
+  sessionId: ""
 });
 
-const rules: FormRules = {
-  name: [{ required: true, message: "请输入名称", trigger: "blur" }],
-  type: [{ required: true, message: "请选择类型", trigger: "change" }],
-  url: [{ required: true, message: "请输入地址", trigger: "blur" }]
+const load = async () => {
+  loading.value = true;
+  try {
+    const res = await getBackendSourcesApi();
+    sources.value = res.data || [];
+  } finally {
+    loading.value = false;
+  }
 };
 
-const columns = reactive<ColumnProps<CrawlerSource.Item>[]>([
-  { type: "index", label: "#", width: 58 },
-  { prop: "name", label: "名称", minWidth: 140, search: { el: "input", props: { placeholder: "搜索名称" } } },
-  {
-    prop: "type",
-    label: "类型",
-    width: 100,
-    enum: [
-      { label: "Web", value: "web" },
-      { label: "API", value: "api" },
-      { label: "文件", value: "file" }
-    ],
-    search: { el: "select" }
-  },
-  { prop: "url", label: "地址", minWidth: 220 },
-  { prop: "cronHint", label: "建议 Cron", minWidth: 170 },
-  {
-    prop: "status",
-    label: "状态",
-    width: 96,
-    enum: [
-      { label: "启用", value: "active" },
-      { label: "停用", value: "inactive" },
-      { label: "异常", value: "error" }
-    ],
-    search: { el: "select" }
-  },
-  { prop: "lastProbeAt", label: "最近探测", width: 170 },
-  { prop: "operation", label: "操作", fixed: "right", width: 180 }
-]);
-
-const openDrawer = (title: string, row?: CrawlerSource.Item) => {
-  drawerTitle.value = title;
-  Object.assign(form, {
-    id: undefined,
-    name: "",
-    type: "web",
-    url: "",
-    status: "active",
-    cronHint: "",
-    description: "",
-    ...row
-  });
-  visible.value = true;
+const doLogin = async (row: Backend.Source) => {
+  if (loggingKey.value) return;
+  loggingKey.value = row.key;
+  try {
+    const res = await loginSourceApi({ source_key: row.key });
+    const sessionId = res.data?.session_id;
+    if (!sessionId) {
+      ElMessage.error("登录会话启动失败，请确认后端已重启到最新代码");
+      return;
+    }
+    loginDialog.sessionId = sessionId;
+    loginDialog.name = row.name;
+    loginDialog.visible = true;
+  } catch {
+    ElMessage.error("登录窗口启动失败，请确认后端服务正常");
+  } finally {
+    loggingKey.value = "";
+  }
 };
 
-const submit = async () => {
-  await formRef.value?.validate();
-  await saveSourceApi(form as any);
-  ElMessage.success("保存成功");
-  visible.value = false;
-  proTable.value?.getTableList();
+const confirmLogin = async () => {
+  if (!loginDialog.sessionId) {
+    ElMessage.warning("登录会话未建立，请关闭对话框后重新点击登录");
+    return;
+  }
+  confirming.value = true;
+  try {
+    await confirmLoginApi({ session_id: loginDialog.sessionId });
+    ElMessage.success(`「${loginDialog.name}」登录态已保存`);
+    loginDialog.visible = false;
+    loginDialog.sessionId = "";
+    await load();
+  } catch {
+    // 保存失败（会话失效/浏览器已关闭等），拦截器已给出提示，保留对话框让用户决定是否重试
+  } finally {
+    confirming.value = false;
+  }
 };
 
-const remove = async (row: CrawlerSource.Item) => {
-  await useHandleData(deleteSourceApi, row.id, `删除数据源【${row.name}】`);
-  proTable.value?.getTableList();
+const cancelLogin = async () => {
+  if (loginDialog.sessionId) {
+    try {
+      await cancelLoginApi({ session_id: loginDialog.sessionId });
+    } catch {
+      // 忽略取消接口异常，窗口关闭即可
+    }
+  }
+  loginDialog.visible = false;
+  loginDialog.sessionId = "";
 };
 
-const probe = async (row: CrawlerSource.Item) => {
-  await probeSourceApi(row.id);
-  ElMessage.success(`探测「${row.name}」成功`);
-  proTable.value?.getTableList();
+const cookieDialog = reactive({
+  visible: false,
+  key: "",
+  name: "",
+  text: ""
+});
+const importing = ref(false);
+
+const openCookieImport = (row: Backend.Source) => {
+  cookieDialog.key = row.key;
+  cookieDialog.name = row.name;
+  cookieDialog.text = "";
+  cookieDialog.visible = true;
 };
+
+const submitCookieImport = async () => {
+  const text = cookieDialog.text.trim();
+  if (!text) {
+    ElMessage.warning("请先粘贴 Cookie JSON");
+    return;
+  }
+  let cookies: Array<Record<string, any>>;
+  try {
+    cookies = JSON.parse(text);
+  } catch {
+    ElMessage.error("Cookie 内容不是合法 JSON，请粘贴 JSON 数组");
+    return;
+  }
+  if (!Array.isArray(cookies)) {
+    ElMessage.error("Cookie 内容应为 JSON 数组，例如 [{name, value, domain, ...}]");
+    return;
+  }
+  importing.value = true;
+  try {
+    const res = await importCookieApi({ source_key: cookieDialog.key, cookies });
+    ElMessage.success(`已导入 ${res.data.count} 个 Cookie`);
+    cookieDialog.visible = false;
+    await load();
+  } catch {
+    // 导入失败，拦截器已给出提示
+  } finally {
+    importing.value = false;
+  }
+};
+
+// 需要登录或导入 Cookie 的平台，统一在表格下方操作（BOSS 走 CDP 一键启动，无需在此管理）
+const actionableSources = computed(() =>
+  sources.value.filter(row => !row.cdp_only && (row.login_supported || row.cookie_import_supported))
+);
+
+const actionLabel = (row: Backend.Source) => {
+  if (row.cookie_import_supported) {
+    return row.has_login_state ? "更新Cookie" : "导入Cookie";
+  }
+  return row.has_login_state ? "重新登录" : "登录";
+};
+
+const doAction = (row: Backend.Source) => {
+  if (row.cookie_import_supported) {
+    openCookieImport(row);
+  } else if (row.login_supported) {
+    doLogin(row);
+  }
+};
+
+onMounted(load);
 </script>
 
 <style scoped lang="scss">
 .source-page {
-  :deep(.table-search) {
-    margin-bottom: 12px;
-  }
-
-  .url-cell {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: bottom;
-  }
-
-  .cron-cell {
+  .card-header {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    line-height: 1.35;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+  }
 
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .no-login {
+    color: var(--el-text-color-placeholder);
+  }
+
+  .risk-tip {
+    margin-bottom: 14px;
+  }
+
+  .login-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--el-border-color-lighter);
+
+    &__label {
       font-size: 13px;
-      font-weight: 600;
-      color: var(--el-text-color-primary);
-    }
-
-    span {
-      font-size: 12px;
       color: var(--el-text-color-secondary);
     }
-  }
-
-  .cron-empty {
-    color: var(--el-text-color-placeholder);
   }
 }
 </style>

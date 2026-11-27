@@ -2,7 +2,7 @@
   <div class="table-box">
     <ProTable ref="proTable" :columns="columns" :request-api="getScheduleListApi">
       <template #tableHeader>
-        <el-button type="primary" :icon="CirclePlus" @click="openDrawer('新增')">新建调度</el-button>
+        <el-button type="primary" :icon="CirclePlus" @click="openDrawer('新增')">新建定时抓取</el-button>
       </template>
       <template #enabled="scope">
         <el-switch
@@ -13,14 +13,14 @@
           @change="(val: string | number | boolean) => onToggle(scope.row, Boolean(val))"
         />
       </template>
-      <template #cronExpr="scope">
+      <template #cron_expr="scope">
         <div class="cron-cell">
-          <code>{{ scope.row.cronExpr }}</code>
-          <span>{{ describeCron(scope.row.cronExpr) }}</span>
+          <code>{{ scope.row.cron_expr }}</code>
+          <span>{{ describeCron(scope.row.cron_expr) }}</span>
         </div>
       </template>
-      <template #lastStatus="scope">
-        <el-tag :type="statusTag[scope.row.lastStatus]">{{ statusLabel[scope.row.lastStatus] }}</el-tag>
+      <template #last_status="scope">
+        <el-tag :type="statusTag[scope.row.last_status]">{{ statusLabel[scope.row.last_status] }}</el-tag>
       </template>
       <template #operation="scope">
         <el-button type="primary" link @click="trigger(scope.row)">立即执行</el-button>
@@ -29,21 +29,28 @@
       </template>
     </ProTable>
 
-    <el-drawer v-model="visible" :title="`${drawerTitle}定时调度`" size="500px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+    <el-drawer v-model="visible" :title="`${drawerTitle}定时抓取`" size="500px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="调度名称" prop="name">
-          <el-input v-model="form.name" />
+          <el-input v-model="form.name" placeholder="例如：每日早间 Java 岗位" />
         </el-form-item>
-        <el-form-item label="关联任务" prop="taskId">
-          <el-select v-model="form.taskId" style="width: 100%" filterable>
-            <el-option v-for="opt in taskOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+        <el-form-item label="数据源" prop="source_key">
+          <el-select v-model="form.source_key" style="width: 100%" filterable placeholder="选择招聘平台">
+            <el-option v-for="opt in sourceOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="Cron" prop="cronExpr">
-          <CronField v-model="form.cronExpr" />
+        <el-form-item label="关键词" prop="keyword">
+          <el-input v-model="form.keyword" placeholder="例如：Java / Python / 数据分析" />
         </el-form-item>
-        <el-form-item label="时区">
-          <el-input v-model="form.timezone" />
+        <el-form-item label="城市">
+          <el-input v-model="form.city" placeholder="可选，例如：北京 / 上海" />
+        </el-form-item>
+        <el-form-item label="条数">
+          <el-input-number v-model="form.limit" :min="1" :max="200" />
+          <span class="field-tip">单页通常 20~40 条，抓取量以此为准</span>
+        </el-form-item>
+        <el-form-item label="Cron" prop="cron_expr">
+          <CronField v-model="form.cron_expr" />
         </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.enabled" />
@@ -65,8 +72,8 @@ import { onMounted, reactive, ref } from "vue";
 import { CrawlerSchedule } from "@/api/interface/crawler";
 import {
   deleteScheduleApi,
+  getBackendSourcesApi,
   getScheduleListApi,
-  getTaskOptionsApi,
   saveScheduleApi,
   toggleScheduleApi,
   triggerScheduleApi
@@ -81,7 +88,7 @@ const proTable = ref<ProTableInstance>();
 const visible = ref(false);
 const drawerTitle = ref("新增");
 const formRef = ref<FormInstance>();
-const taskOptions = ref<{ label: string; value: string }[]>([]);
+const sourceOptions = ref<{ label: string; value: string }[]>([]);
 
 const statusLabel: Record<string, string> = {
   success: "成功",
@@ -98,34 +105,38 @@ const statusTag: Record<string, any> = {
 
 const form = reactive<Partial<CrawlerSchedule.Item>>({
   name: "",
-  taskId: "",
-  cronExpr: "0 0 * * * *",
-  timezone: "Asia/Shanghai",
+  source_key: "",
+  keyword: "",
+  city: "",
+  page: 1,
+  limit: 20,
+  cron_expr: "0 0 8 * * *",
   enabled: true
 });
 
 const rules: FormRules = {
-  name: [{ required: true, message: "请输入名称", trigger: "blur" }],
-  taskId: [{ required: true, message: "请选择任务", trigger: "change" }],
-  cronExpr: [{ required: true, message: "请输入 Cron", trigger: "blur" }]
+  name: [{ required: true, message: "请输入调度名称", trigger: "blur" }],
+  source_key: [{ required: true, message: "请选择数据源", trigger: "change" }],
+  cron_expr: [{ required: true, message: "请输入 Cron 表达式", trigger: "blur" }]
 };
 
 const columns = reactive<ColumnProps<CrawlerSchedule.Item>[]>([
   { type: "index", label: "#", width: 55 },
-  { prop: "name", label: "调度名称", search: { el: "input" }, minWidth: 140 },
-  { prop: "taskName", label: "关联任务", minWidth: 140 },
-  { prop: "cronExpr", label: "Cron", minWidth: 200 },
-  { prop: "timezone", label: "时区", width: 130 },
-  { prop: "enabled", label: "启用", width: 100 },
-  { prop: "lastStatus", label: "上次状态", width: 100 },
-  { prop: "lastRunAt", label: "上次执行", width: 170 },
-  { prop: "nextRunAt", label: "下次执行", width: 170 },
+  { prop: "name", label: "调度名称", search: { el: "input" }, minWidth: 150 },
+  { prop: "source_name", label: "数据源", width: 100 },
+  { prop: "keyword", label: "关键词", minWidth: 110 },
+  { prop: "cron_expr", label: "Cron", minWidth: 180 },
+  { prop: "enabled", label: "启用", width: 90 },
+  { prop: "last_status", label: "上次状态", width: 100 },
+  { prop: "last_run_at", label: "上次执行", width: 170 },
+  { prop: "next_run_at", label: "下次执行", width: 170 },
   { prop: "operation", label: "操作", fixed: "right", width: 220 }
 ]);
 
 onMounted(async () => {
-  const { data } = await getTaskOptionsApi();
-  taskOptions.value = data;
+  const { data } = await getBackendSourcesApi();
+  // BOSS 走 CDP 一键启动，需手动开调试浏览器，不适合定时任务，排除
+  sourceOptions.value = data.filter(s => !s.cdp_only).map(s => ({ label: s.name, value: s.key }));
 });
 
 const openDrawer = (title: string, row?: CrawlerSchedule.Item) => {
@@ -133,9 +144,12 @@ const openDrawer = (title: string, row?: CrawlerSchedule.Item) => {
   Object.assign(form, {
     id: undefined,
     name: "",
-    taskId: "",
-    cronExpr: "0 0 * * * *",
-    timezone: "Asia/Shanghai",
+    source_key: "",
+    keyword: "",
+    city: "",
+    page: 1,
+    limit: 20,
+    cron_expr: "0 0 8 * * *",
     enabled: true,
     ...row
   });
@@ -144,7 +158,8 @@ const openDrawer = (title: string, row?: CrawlerSchedule.Item) => {
 
 const submit = async () => {
   await formRef.value?.validate();
-  await saveScheduleApi(form as any);
+  const payload = { ...form, city: (form.city || "").trim() || null };
+  await saveScheduleApi(payload as any);
   ElMessage.success("保存成功");
   visible.value = false;
   proTable.value?.getTableList();
@@ -163,7 +178,7 @@ const onToggle = async (row: CrawlerSchedule.Item, enabled: boolean) => {
 
 const trigger = async (row: CrawlerSchedule.Item) => {
   await triggerScheduleApi(row.id);
-  ElMessage.success(`已立即执行「${row.name}」`);
+  ElMessage.success(`已触发「${row.name}」`);
   proTable.value?.getTableList();
 };
 </script>
@@ -186,5 +201,11 @@ const trigger = async (row: CrawlerSchedule.Item) => {
     font-size: 12px;
     color: var(--el-text-color-secondary);
   }
+}
+
+.field-tip {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 </style>

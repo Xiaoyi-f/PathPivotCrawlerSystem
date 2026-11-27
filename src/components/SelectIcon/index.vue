@@ -33,7 +33,7 @@ import * as Icons from "@element-plus/icons-vue";
 import { computed, ref } from "vue";
 
 interface SelectIconProps {
-  iconValue: string;
+  iconValue?: string;
   title?: string;
   clearable?: boolean;
   placeholder?: string;

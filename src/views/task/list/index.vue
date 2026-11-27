@@ -69,14 +69,7 @@ import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { CrawlerTask } from "@/api/interface/crawler";
-import {
-  deleteTaskApi,
-  getSourceOptionsApi,
-  getTaskListApi,
-  runTaskApi,
-  saveTaskApi,
-  stopTaskApi
-} from "@/api/modules/crawler";
+import { deleteTaskApi, getSourceOptionsApi, getTaskListApi, runTaskApi, saveTaskApi, stopTaskApi } from "@/api/modules/crawler";
 import CronField from "@/components/CronField/index.vue";
 import ProTable from "@/components/ProTable/index.vue";
 import { ColumnProps, ProTableInstance } from "@/components/ProTable/interface";

@@ -28,7 +28,6 @@ import { useTabsStore } from "@/stores/modules/tabs";
 
 import MoreButton from "./components/MoreButton.vue";
 
-
 const route = useRoute();
 const router = useRouter();
 const tabStore = useTabsStore();

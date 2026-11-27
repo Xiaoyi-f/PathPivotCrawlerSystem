@@ -1,0 +1,173 @@
+{
+  "cookies": [
+    {
+      "name": "acw_tc",
+      "value": "ac11000117953590712537418e01427f8667932d5133350ec05a26b5271466",
+      "domain": "www.51job.com",
+      "path": "/",
+      "expires": 1795360872.898204,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_c_i_p",
+      "value": "000000",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1803221471.899089,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "uid",
+      "value": "wKhK62sDAV8sVRhCERKHAg==",
+      "domain": "www.51job.com",
+      "path": "/",
+      "expires": 1829919072.899161,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sajssdk_2015_cross_new_user",
+      "value": "1",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1795363199,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sensorsdata2015jssdkcross",
+      "value": "%7B%22distinct_id%22%3A%221a203bd651c5fe-08c3758008fd67-26001c51-921600-1a203bd651d0%22%2C%22first_id%22%3A%22%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E7%9B%B4%E6%8E%A5%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC_%E7%9B%B4%E6%8E%A5%E6%89%93%E5%BC%80%22%2C%22%24latest_referrer%22%3A%22%22%2C%22%24latest_landing_page%22%3A%22https%3A%2F%2Fwww.51job.com%2F%22%7D%2C%22identities%22%3A%22eyIkaWRlbnRpdHlfY29va2llX2lkIjoiMWEyMDNiZDY1MWM1ZmUtMDhjMzc1ODAwOGZkNjctMjYwMDFjNTEtOTIxNjAwLTFhMjAzYmQ2NTFkMCJ9%22%2C%22history_login_id%22%3A%7B%22name%22%3A%22%22%2C%22value%22%3A%22%22%7D%7D",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1826463110,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT_BFESS",
+      "value": "F8B45814836D6212",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1829919073.627565,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "Hm_lvt_1370a11171bd6f2d9b1fe98951541941",
+      "value": "1795359074",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1826895110,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT",
+      "value": "F8B45814836D6212",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "acw_tc",
+      "value": "ac11000117953591082001242e00c85fdc471889f12199720b30cfd2995de5",
+      "domain": "login.51job.com",
+      "path": "/",
+      "expires": 1795360910.022268,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "guid",
+      "value": "992705a04250e3363b62929fe05f0587",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1829919110.02235,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "slife",
+      "value": "lastlogindate%3D20261122%26%7C%26",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1803135110.024958,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ps",
+      "value": "needv%3D0",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1803135110.025166,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "51job",
+      "value": "cuid%3D240198320%26%7C%26cusername%3Dlnez9lYAGiQ1toddzWQH0NfdMBfyOrclA9FjHGmq%252BZ8%253D%26%7C%26cpassword%3D%26%7C%26cname%3DUu5D%252BaymJLNEOGnZsdRumw%253D%253D%26%7C%26cemail%3D%26%7C%26cemailstatus%3D0%26%7C%26cnickname%3D%26%7C%26ccry%3D.0hgvbNDjmE8k%26%7C%26cconfirmkey%3D%25241%2524wgdIQ7Qu%2524%252FizJR4RTlfgaRT3oUAQkk0%26%7C%26cautologin%3D1%26%7C%26cenglish%3D0%26%7C%26sex%3D0%26%7C%26cnamekey%3D%25241%25244ozdgC%252FW%2524Q%252F1iVdpfSxSFViVwRVJG91%26%7C%26to%3Ddd709b9c7e5abca1d9969f29ec8839156b030184%26%7C%26",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1803135110.025108,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sensor",
+      "value": "createDate%3D2024-02-22%26%7C%26identityType%3D2",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": 1803135110.025212,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lpvt_1370a11171bd6f2d9b1fe98951541941",
+      "value": "1795359110",
+      "domain": ".51job.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://www.51job.com",
+      "localStorage": [
+        {
+          "name": "Hm_lvt_1370a11171bd6f2d9b1fe98951541941",
+          "value": "1826895110379|1795359074"
+        },
+        {
+          "name": "qrCodeLastCome",
+          "value": "20261122"
+        },
+        {
+          "name": "privacy-tips-showtime",
+          "value": "2026-11-22"
+        }
+      ]
+    }
+  ]
+}

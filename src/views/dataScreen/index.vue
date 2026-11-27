@@ -390,11 +390,7 @@ onBeforeUnmount(() => {
   align-items: center;
   height: 36px;
   padding: 0 14px 0 12px;
-  font-family:
-    "Segoe UI",
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 13px;
   font-weight: 500;
   color: #e9fffc;

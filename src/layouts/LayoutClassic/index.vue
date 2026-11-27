@@ -4,7 +4,7 @@
     <el-header>
       <div class="header-lf mask-image">
         <div class="logo flx-center">
-          <img class="logo-img" src="@/assets/images/logo.svg" alt="logo" />
+          <img class="logo-img" src="@/assets/images/logo.png" alt="logo" />
           <span class="logo-text"><em>Jobs</em><b>Track</b></span>
         </div>
         <ToolBarLeft />

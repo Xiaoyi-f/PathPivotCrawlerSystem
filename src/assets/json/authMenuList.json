@@ -6,26 +6,12 @@
       "name": "home",
       "component": "/home/index",
       "meta": {
-        "icon": "HomeFilled",
-        "title": "运行总览",
+        "icon": "Search",
+        "title": "JD 采集",
         "isLink": "",
         "isHide": false,
         "isFull": false,
         "isAffix": true,
-        "isKeepAlive": true
-      }
-    },
-    {
-      "path": "/dataScreen",
-      "name": "dataScreen",
-      "component": "/dataScreen/index",
-      "meta": {
-        "icon": "DataBoard",
-        "title": "运营大屏",
-        "isLink": "",
-        "isHide": false,
-        "isFull": true,
-        "isAffix": false,
         "isKeepAlive": true
       }
     },
@@ -60,51 +46,6 @@
       ]
     },
     {
-      "path": "/task",
-      "name": "task",
-      "redirect": "/task/list",
-      "meta": {
-        "icon": "Cpu",
-        "title": "爬虫任务",
-        "isLink": "",
-        "isHide": false,
-        "isFull": false,
-        "isAffix": false,
-        "isKeepAlive": true
-      },
-      "children": [
-        {
-          "path": "/task/list",
-          "name": "taskList",
-          "component": "/task/list/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "任务列表",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        },
-        {
-          "path": "/task/detail/:id",
-          "name": "taskDetail",
-          "component": "/task/detail/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "任务详情",
-            "activeMenu": "/task/list",
-            "isLink": "",
-            "isHide": true,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        }
-      ]
-    },
-    {
       "path": "/schedule",
       "name": "schedule",
       "redirect": "/schedule/list",
@@ -124,65 +65,7 @@
           "component": "/schedule/list/index",
           "meta": {
             "icon": "Menu",
-            "title": "调度列表",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        }
-      ]
-    },
-    {
-      "path": "/data",
-      "name": "data",
-      "redirect": "/data/mongo",
-      "meta": {
-        "icon": "Coin",
-        "title": "数据面板",
-        "isLink": "",
-        "isHide": false,
-        "isFull": false,
-        "isAffix": false,
-        "isKeepAlive": true
-      },
-      "children": [
-        {
-          "path": "/data/mongo",
-          "name": "dataMongo",
-          "component": "/data/mongo/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "MongoDB 原始库",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        },
-        {
-          "path": "/data/mysql",
-          "name": "dataMysql",
-          "component": "/data/mysql/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "MySQL 业务库",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        },
-        {
-          "path": "/data/schema",
-          "name": "dataSchema",
-          "component": "/data/schema/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "字段字典",
+            "title": "定时抓取",
             "isLink": "",
             "isHide": false,
             "isFull": false,
@@ -212,7 +95,7 @@
           "component": "/pipeline/clean/index",
           "meta": {
             "icon": "Menu",
-            "title": "清洗作业",
+            "title": "清洗导出",
             "isLink": "",
             "isHide": false,
             "isFull": false,
@@ -223,64 +106,18 @@
       ]
     },
     {
-      "path": "/node",
-      "name": "node",
-      "redirect": "/node/list",
+      "path": "/verify/index",
+      "name": "verify",
+      "component": "/verify/index",
       "meta": {
-        "icon": "Monitor",
-        "title": "节点监控",
+        "icon": "DocumentChecked",
+        "title": "数据证源",
         "isLink": "",
         "isHide": false,
         "isFull": false,
         "isAffix": false,
         "isKeepAlive": true
-      },
-      "children": [
-        {
-          "path": "/node/list",
-          "name": "nodeList",
-          "component": "/node/list/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "Worker 节点",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        }
-      ]
-    },
-    {
-      "path": "/log",
-      "name": "log",
-      "redirect": "/log/list",
-      "meta": {
-        "icon": "Document",
-        "title": "运行日志",
-        "isLink": "",
-        "isHide": false,
-        "isFull": false,
-        "isAffix": false,
-        "isKeepAlive": true
-      },
-      "children": [
-        {
-          "path": "/log/list",
-          "name": "logList",
-          "component": "/log/list/index",
-          "meta": {
-            "icon": "Menu",
-            "title": "日志列表",
-            "isLink": "",
-            "isHide": false,
-            "isFull": false,
-            "isAffix": false,
-            "isKeepAlive": true
-          }
-        }
-      ]
+      }
     }
   ],
   "msg": "成功"

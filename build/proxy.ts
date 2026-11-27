@@ -21,7 +21,7 @@ export function createProxy(list: ProxyList = []) {
       target: target,
       changeOrigin: true,
       ws: true,
-      rewrite: path => path.replace(new RegExp(`^${prefix}`), ""),
+      // 后端路由自带 /api 前缀，这里保留前缀透传，不做 rewrite 去除
       // https is require secure=false
       ...(isHttps ? { secure: false } : {})
     };
