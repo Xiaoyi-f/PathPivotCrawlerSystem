@@ -108,5 +108,6 @@
     "zhongyingwen",
     "zhuti"
   ],
-  "i18n-ally.localesPaths": ["src/languages"]
+  "i18n-ally.localesPaths": ["src/languages"],
+  "python.languageServer": "None"
 }
