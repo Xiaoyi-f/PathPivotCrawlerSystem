@@ -2,7 +2,8 @@
 data/raw/
 data/clean/
 data/logs/
-data/browser_state/   # 登录态（含敏感 Cookie，绝对勿提交）
+# 登录态（含敏感 Cookie，绝对勿提交）
+data/browser_state/
 data/messages.json
 data/schedules.json
 data/*.png

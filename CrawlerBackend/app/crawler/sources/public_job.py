@@ -35,6 +35,12 @@ class PublicJobCrawler(BaseCrawler):
     source_name = "求职在线"
     base_url = "http://job.mohrss.gov.cn"
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # 政府站点偶发 403（接口直连被风控），补 Referer 头降低被拦概率
+        self.headers = dict(self.headers)
+        self.headers["Referer"] = "http://job.mohrss.gov.cn/"
+
     def crawl(self, keyword: str, city: str | None = None, page: int = 1, limit: int = 20) -> list[dict]:
         params = {"textfield": keyword, "pageNo": page}
         try:

@@ -24,3 +24,6 @@ stats.html
 *.njsproj
 *.sln
 *.sw?
+
+# WorkBuddy 本地项目数据（工作日志，勿提交）
+.workbuddy/

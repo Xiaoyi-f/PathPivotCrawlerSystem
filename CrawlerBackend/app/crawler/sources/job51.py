@@ -44,6 +44,18 @@ class Job51Crawler(BrowserCrawler):
     login_required = False
     login_url = "https://login.51job.com/"
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # 前程无忧免登录即可抓列表且薪资真实；匿名不补详情正文（详情页 headless 必触发滑动验证）
+        self.enrich_detail = False
+
+    def _locate_state(self) -> str | None:
+        # 前程无忧不自动复用历史登录态：
+        # 51job 网站会把「上次选择的工作地点」（如宜春）写进 cookie/localStorage，
+        # 复用登录态后所有搜索都被按该城市过滤，IT 关键词大多返回「暂无相关职位」。
+        # 故始终走匿名抓取（全国搜索，列表字段齐全、薪资真实）。
+        return None
+
     def build_url(self, keyword: str, city: str | None, page: int) -> str:
         query = keyword.replace(" ", "%20")
         # sortType=1 按发布时间（最新）排序，保证定时抓取每次优先拿到新发布岗位

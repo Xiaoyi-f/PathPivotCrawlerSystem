@@ -61,6 +61,8 @@ class BrowserCrawler(ABC):
         self.storage_state = storage_state or self._locate_state()
         # 采集失败原因，供服务层回传前端做精准提示（与 requests 基类 last_error 对齐）
         self.last_error = None
+        # 是否补抓详情页正文；子类可据登录态关闭（如 job51 未登录时详情必触发滑动验证）
+        self.enrich_detail = True
 
     def _set_error(self, code: str, reason: str, recoverable: bool = False):
         """记录采集失败原因，供服务层回传前端做精准提示与登录引导"""
@@ -99,7 +101,8 @@ class BrowserCrawler(ABC):
             page_obj.wait_for_timeout(random.randint(1500, 3000))
             items = self.parse_page(page_obj, keyword, city, limit)
             # 详情页补抓：并发抓详情（每线程独立 playwright 实例 + 复用登录态）
-            items = self._enrich_details(items, max_workers=BROWSER_DETAIL_MAX_WORKERS)
+            if self.enrich_detail:
+                items = self._enrich_details(items, max_workers=BROWSER_DETAIL_MAX_WORKERS)
             return items
         finally:
             if browser is not None:

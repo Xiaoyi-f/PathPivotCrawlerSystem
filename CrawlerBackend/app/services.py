@@ -156,8 +156,7 @@ class CrawlService:
         数据源优先级：MongoDB（权威）-> 本地 raw JSON（MongoDB 不可用时兜底），
         保证导出的 CSV/JSON 与前端「MongoDB 数据」同源一致
         """
-        items = self._load_authoritative(source_key)
-        source_kind = "mongodb" if self.mongo.available and items else "local_raw"
+        items, source_kind = self._load_authoritative(source_key)
         result = self.pipeline.run_and_export(items, filename=filename)
         # 清洗后落 MySQL captured_jd 表（额外取一次清洗结果，数据量小开销可忽略）
         df = self.pipeline.clean(items)
@@ -169,13 +168,13 @@ class CrawlService:
         result["raw_total"] = len(items)
         return result
 
-    def _load_authoritative(self, source_key: str | None = None) -> list[dict]:
-        """清洗权威数据源：优先 MongoDB，不可用或为空时降级本地 raw"""
+    def _load_authoritative(self, source_key: str | None = None) -> tuple[list[dict], str]:
+        """清洗权威数据源：优先 MongoDB，不可用或为空时降级本地 raw；返回 (数据, 来源标识)"""
         if self.mongo.available:
             items = self.mongo.find_all(source_key)
             if items:
-                return items
-        return self._load_raw(source_key)
+                return items, "mongodb"
+        return self._load_raw(source_key), "local_raw"
 
     def _load_raw(self, source_key: str | None = None) -> list[dict]:
         """从本地 raw 目录读取原始 JD，可按数据源过滤"""

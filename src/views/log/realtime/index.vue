@@ -131,6 +131,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   padding: 12px;
   box-sizing: border-box;
 }
@@ -161,6 +162,7 @@ onUnmounted(() => {
 
 .log-body {
   flex: 1;
+  min-height: 0;
   padding: 12px;
   overflow-y: auto;
   background: #1e1e1e;

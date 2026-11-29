@@ -31,37 +31,50 @@ class MongoStorage:
         return self._client
 
     def insert_many(self, items: list[dict]) -> int:
-        """批量插入原始 JD，返回插入条数"""
+        """批量插入原始 JD，返回插入条数；MongoDB 不可用或写入失败时降级跳过，不影响主流程"""
         if not self.available:
-            logger.warning("MongoDB 未配置，跳过写入")
+            logger.debug("MongoDB 未配置，跳过写入")
             return 0
         if not items:
             return 0
-        client = self._connect()
-        coll = client[self.db_name][self.collection_name]
-        # 拷贝后再插入：pymongo 会给每个 dict 就地写入 _id，避免污染调用方原始数据
-        docs = [dict(it) for it in items]
-        result = coll.insert_many(docs)
-        logger.info("MongoDB 写入 %d 条", len(result.inserted_ids))
-        return len(result.inserted_ids)
+        try:
+            client = self._connect()
+            coll = client[self.db_name][self.collection_name]
+            # 拷贝后再插入：pymongo 会给每个 dict 就地写入 _id，避免污染调用方原始数据
+            docs = [dict(it) for it in items]
+            result = coll.insert_many(docs)
+            logger.info("MongoDB 写入 %d 条", len(result.inserted_ids))
+            return len(result.inserted_ids)
+        except Exception as exc:  # noqa: BLE001
+            # MongoDB 为可选存储，连接失败/写入失败均降级为本地 JSON，不让异常冒泡拖垮抓取
+            logger.warning("MongoDB 写入失败，降级跳过: %s", exc)
+            return 0
 
     def find(self, query: dict, limit: int = 100) -> list[dict]:
         if not self.available:
             return []
-        client = self._connect()
-        coll = client[self.db_name][self.collection_name]
-        docs = coll.find(query).limit(limit)
-        return [self._strip_id(doc) for doc in docs]
+        try:
+            client = self._connect()
+            coll = client[self.db_name][self.collection_name]
+            docs = coll.find(query).limit(limit)
+            return [self._strip_id(doc) for doc in docs]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("MongoDB 查询失败，返回空: %s", exc)
+            return []
 
     def find_all(self, source_key: str | None = None) -> list[dict]:
         """读取全部原始 JD（可按数据源过滤），作为清洗权威数据源；不可用返回空列表"""
         if not self.available:
             return []
         query = {"source": source_key} if source_key else {}
-        client = self._connect()
-        coll = client[self.db_name][self.collection_name]
-        docs = coll.find(query)
-        return [self._strip_id(doc) for doc in docs]
+        try:
+            client = self._connect()
+            coll = client[self.db_name][self.collection_name]
+            docs = coll.find(query)
+            return [self._strip_id(doc) for doc in docs]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("MongoDB 查询失败，返回空: %s", exc)
+            return []
 
     @staticmethod
     def _strip_id(doc: dict) -> dict:
